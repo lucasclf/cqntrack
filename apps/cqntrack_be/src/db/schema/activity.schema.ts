@@ -1,7 +1,7 @@
 import { MEDIA_TYPES } from "@cqntrack/shared";
 import { relations, sql } from "drizzle-orm";
 import { index, integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
-import { user } from "./auth.schema";
+import { user } from "./user.schema";
 
 // Log de atividade compartilhado entre TODAS as seções de mídia (jogos,
 // séries, filmes, livros) — não é mais uma tabela por seção. Guarda um

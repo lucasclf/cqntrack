@@ -1,7 +1,7 @@
 import { GAME_STATUSES } from "@cqntrack/shared";
 import { relations, sql } from "drizzle-orm";
 import { index, integer, real, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core";
-import { user } from "./auth.schema";
+import { user } from "./user.schema";
 
 // Cache GLOBAL de jogos (compartilhado entre todos os usuários) — sem FK pra
 // user, nunca é afetado por exclusão de conta. `rating` aqui é a nota agregada

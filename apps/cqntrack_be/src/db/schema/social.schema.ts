@@ -1,6 +1,6 @@
 import { sql } from "drizzle-orm";
 import { integer, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core";
-import { user } from "./auth.schema";
+import { user } from "./user.schema";
 
 // Modelo ONE-WAY (Trakt/Letterboxd) — sem pedido/aceite. A linha em si já é
 // o "segue"; não existe tabela de solicitação nem coluna de status. Sem

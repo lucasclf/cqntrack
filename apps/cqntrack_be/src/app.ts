@@ -41,17 +41,9 @@ app.use(
   }),
 );
 
-// Login, cadastro, senha e sessão agora são do cqn-login (login central de
-// *.cqn.xyz.br — ver cqn-login/docs/ARQUITETURA.md); o rate limit de login
-// também mora lá. Este repasse é só de TRANSIÇÃO: mantém funcionando o app
-// Android ainda não atualizado (que chama api.track/api/auth/*) e os links de
-// e-mail enviados antes da migração. Vai por Service Binding — sem request
-// extra na cota do Free. Remover na Fase 3 do cqn-login/docs/MIGRACAO.md.
-app.on(["POST", "GET"], "/api/auth/*", async (c) => {
-  const res = await c.env.CQN_LOGIN_HTTP.fetch(c.req.raw);
-  // Cópia com headers mutáveis, pro cors() acima conseguir ajustá-los.
-  return new Response(res.body, res);
-});
+// Login, cadastro, senha e sessão são do cqn-login (login central de
+// *.cqn.xyz.br); este backend não tem mais rotas /api/auth/*. A sessão de
+// cada request é validada em requireSession (src/auth/require-session.ts).
 
 app.get("/api/health", (c) => {
   const body = HealthResponseSchema.parse({ status: "ok" });

@@ -62,7 +62,7 @@ function isPublicationStatus(value: string): value is (typeof MANGA_PUBLICATION_
 function coverUrlFromManga(env: Env, raw: MangaDexManga): string | null {
   const coverArt = raw.relationships.find((r) => r.type === "cover_art");
   return coverArt?.attributes?.fileName
-    ? `${env.BETTER_AUTH_URL}/api/manga/covers/${raw.id}/${coverArt.attributes.fileName}.512.jpg`
+    ? `${env.API_PUBLIC_URL}/api/manga/covers/${raw.id}/${coverArt.attributes.fileName}.512.jpg`
     : null;
 }
 

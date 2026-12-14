@@ -9,7 +9,7 @@ cqntrack é um sistema pessoal para registrar jogos, séries, filmes e livros co
 - **Frontend:** React
 - **Backend:** Hono, rodando em Cloudflare Workers
 - **Banco:** Cloudflare D1 + Drizzle ORM
-- **Autenticação:** better-auth, integrado ao Hono, sessão persistida no D1
+- **Autenticação:** login central [cqn-login](../cqn-login) (better-auth lá); aqui o backend só valida a sessão por Service Binding e o FE usa o client do better-auth apontando pro login
 - **Package manager:** pnpm (workspaces nativo, sem Turborepo por enquanto)
 - **Testes:** Vitest
 - **Lint/Format:** ESLint + Prettier
@@ -20,7 +20,7 @@ cqntrack é um sistema pessoal para registrar jogos, séries, filmes e livros co
 ```
 cqntrack/
   apps/
-    cqntrack_be/          # Worker (Hono) + Drizzle + D1 + better-auth
+    cqntrack_be/          # Worker (Hono) + Drizzle + D1; sessão validada no cqn-login
       src/
         integrations/     # 1 client isolado por API externa (ex: igdb/)
     cqntrack_fe/           # React app
@@ -47,8 +47,8 @@ cqntrack/
 - A tabela `user` local é um **espelho** do cqn-login (mesmos ids; alvo das FKs de domínio e fonte do perfil público), atualizado por `src/auth/user-mirror.ts` — **só escreve quando algo mudou** (cota de escrita do D1 no plano Free). Nunca escrever nome/username/avatar direto nessa tabela: a fonte é o login.
 - O FE web mantém as próprias telas de login/cadastro/senha, mas o `authClient` fala com `https://login.cqn.xyz.br` (cookie em `Domain=.cqn.xyz.br`). O Android chama o login direto (`ApiConfig.AUTH_BASE_URL`).
 - Testes: `test/fake-cqn-login.js` faz o papel do login (Worker auxiliar no vitest); `createAuthenticatedUser` não chama mais rota de cadastro. O fluxo de auth em si é testado no repositório cqn-login.
-- Dev local: rodar `pnpm dev` também no cqn-login — o `wrangler dev` do tracker conecta os service bindings nele automaticamente.
-- **Transição (remover na Fase 3 do `cqn-login/docs/MIGRACAO.md`):** `/api/auth/*` neste backend só repassa para o cqn-login (binding `CQN_LOGIN_HTTP`), para o app Android antigo e links de e-mail antigos. `src/auth/auth.ts`, `rate-limit.ts`, `integrations/resend/` e as tabelas `session`/`account`/`verification` ficaram sem uso e saem na Fase 3.
+- Dev local: rodar `pnpm dev` também no cqn-login (porta 8788) — o `wrangler dev` do tracker conecta o service binding nele automaticamente, e o `authClient` do FE aponta pra `http://localhost:8788` no modo de desenvolvimento.
+- Não existem mais rotas `/api/auth/*`, `better-auth` no backend, tabelas `session`/`account`/`verification`, nem e-mails transacionais (Resend) neste repositório — tudo isso é do cqn-login. Mudança em cadastro/login/senha/e-mail se faz lá.
 - Rotas que alteram dado do usuário (marcar item como consumido, criar/editar lista, favoritar, etc.) exigem sessão válida
 - **Exceção deliberada:** o perfil público (`/@:username` e as rotas `/api/users/:username/*`) expõe marcações, favoritos, listas, review e nota pessoal **sem exigir sessão** — é a proposta do perfil público (no espírito de Letterboxd/Trakt: qualquer um pode ver o que o dono do perfil consumiu, avaliou e escreveu). Não é uma lacuna a corrigir; é o comportamento esperado dessas rotas especificamente.
 
@@ -84,7 +84,7 @@ cqntrack/
 
 - Só produção por enquanto — um Worker, um D1, um Pages/Assets
 - Deploy via Wrangler (`wrangler deploy` no BE; Pages ou Workers Assets no FE)
-- Segredos (IGDB client id/secret, chaves do better-auth) via `wrangler secret put`
+- Segredos (IGDB client id/secret, TMDB, Google Books, Cloudinary) via `wrangler secret put` — os de login (`BETTER_AUTH_SECRET`, Resend) são do cqn-login
 
 ## Autonomia do agent
 

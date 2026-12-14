@@ -2,8 +2,8 @@
 
 interface ImportMetaEnv {
   readonly VITE_API_BASE_URL?: string;
-  // Origem do login central (cqn-login). Vazio no dev — aí o authClient usa
-  // VITE_API_BASE_URL/proxy, e o backend local repassa pro cqn-login.
+  // Origem do login central (cqn-login): login.cqn.xyz.br em produção,
+  // http://localhost:8788 no dev (ver vite.config.ts).
   readonly VITE_AUTH_BASE_URL?: string;
   // "mobile" no build do app Android (ver vite.config.ts), "web" em
   // qualquer outro (dev, produção do site).

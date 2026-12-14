@@ -1,7 +1,7 @@
 import { MANGA_PUBLICATION_STATUSES, MANGA_STATUSES } from "@cqntrack/shared";
 import { relations, sql } from "drizzle-orm";
 import { index, integer, real, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core";
-import { user } from "./auth.schema";
+import { user } from "./user.schema";
 
 // Cache GLOBAL de mangás (compartilhado entre todos os usuários) — sem FK
 // pra user, nunca é afetado por exclusão de conta. `mangadexId` é string

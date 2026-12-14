@@ -6,8 +6,7 @@
 // continua sendo do cqntrack:
 // - requireSession: valida a sessão perguntando ao login (RPC por Service
 //   Binding; nos testes, test/fake-cqn-login.js faz esse papel);
-// - espelho local de `user` (user-mirror.ts);
-// - repasse de /api/auth/* para o login (transição; ver app.ts).
+// - espelho local de `user` (user-mirror.ts).
 import { env } from "cloudflare:workers";
 import { eq } from "drizzle-orm";
 import { describe, expect, it } from "vitest";
@@ -125,43 +124,14 @@ describe("espelho local de user", () => {
   });
 });
 
-describe("repasse de /api/auth/* para o cqn-login (transição)", () => {
-  it("POST mantém caminho, corpo e headers da resposta (ex.: token do app Android antigo)", async () => {
-    const body = JSON.stringify({ email: "a@b.dev", password: "x" });
-
+describe("rotas de login no tracker", () => {
+  it("/api/auth/* não existe mais aqui — login, cadastro e senha são do cqn-login", async () => {
     const res = await app.request(
       "/api/auth/sign-in/email",
-      { method: "POST", headers: { "Content-Type": "application/json" }, body },
+      { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" },
       env,
     );
 
-    expect(res.status).toBe(200);
-    expect(res.headers.get("set-auth-token")).toBe("token-do-login-falso");
-    await expect(res.json()).resolves.toMatchObject({
-      forwardedBy: "fake-cqn-login",
-      method: "POST",
-      path: "/api/auth/sign-in/email",
-      body,
-    });
-  });
-
-  it("GET mantém a query (ex.: link de verificação de e-mail antigo)", async () => {
-    const res = await app.request(
-      "/api/auth/verify-email?token=abc&callbackURL=%2Fx",
-      undefined,
-      env,
-    );
-
-    await expect(res.json()).resolves.toMatchObject({
-      method: "GET",
-      path: "/api/auth/verify-email",
-      search: "?token=abc&callbackURL=%2Fx",
-    });
-  });
-
-  it("rotas fora de /api/auth não são repassadas", async () => {
-    const res = await app.request("/api/health", undefined, env);
-
-    await expect(res.json()).resolves.toEqual({ status: "ok" });
+    expect(res.status).toBe(404);
   });
 });

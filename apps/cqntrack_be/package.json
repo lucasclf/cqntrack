@@ -9,7 +9,6 @@
     "deploy": "wrangler deploy",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
-    "auth:generate-schema": "npx --yes @better-auth/cli@latest generate --config ./scripts/generate-auth-schema.ts --output ./src/db/schema/auth.schema.ts -y",
     "db:generate": "drizzle-kit generate",
     "db:migrate:local": "wrangler d1 migrations apply cqntrack-db --local",
     "db:migrate:remote": "wrangler d1 migrations apply cqntrack-db --remote"
@@ -17,7 +16,6 @@
   "dependencies": {
     "@cqn/auth-sdk": "link:../../../cqn-login/packages/auth-sdk",
     "@cqntrack/shared": "workspace:*",
-    "better-auth": "1.6.26",
     "drizzle-orm": "0.45.2",
     "hono": "4.13.0"
   },

@@ -1,5 +1,5 @@
 export * from "./activity.schema";
-export * from "./auth.schema";
+export * from "./user.schema";
 export * from "./books.schema";
 export * from "./games.schema";
 export * from "./igdb.schema";

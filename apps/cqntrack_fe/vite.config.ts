@@ -16,12 +16,14 @@ const API_BASE_URL_BY_MODE: Record<string, string> = {
 // Login central (cqn-login, ver cqn-login/docs/ARQUITETURA.md): cadastro,
 // login, senha e sessão são de login.cqn.xyz.br, não mais do backend do
 // tracker. O cookie de sessão é de Domain=.cqn.xyz.br, então vale aqui também.
-// No dev (modo sem entrada aqui) fica vazio: o authClient cai no mesmo
-// API_BASE_URL/proxy de /api, e o backend local repassa /api/auth/* pro
-// cqn-login local por service binding (rodar `pnpm dev` no cqn-login também).
+// No dev, o cqn-login local (`pnpm dev` no repositório cqn-login, porta 8788):
+// o cookie de localhost vale pra qualquer porta, então o backend local do
+// tracker (8787, via proxy) recebe a sessão e valida no login por service
+// binding. Nos testes (modo "test") fica vazio — o authClient é mockado.
 const AUTH_BASE_URL_BY_MODE: Record<string, string> = {
   production: "https://login.cqn.xyz.br",
   mobile: "https://login.cqn.xyz.br",
+  development: "http://localhost:8788",
 };
 
 // Só o modo mobile precisa disso: dentro do WebView do Capacitor,
