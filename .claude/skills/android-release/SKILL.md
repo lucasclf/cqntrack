@@ -1,55 +1,49 @@
 ---
 name: android-release
-description: Builda, assina, testa em emulador e publica o app Android (Capacitor) do cqntrack — apps/cqntrack_mobile. Use ao preparar uma nova versão do APK, ao verificar que uma mudança do frontend web chegou corretamente no build mobile, ou ao depurar um problema específico do app Android via emulador/logcat.
+description: Builda, testa e publica o app Android NATIVO do cqntrack (apps/cqntrack_android, Kotlin/Compose) no GitHub Releases, como pré-release para teste e depois como versão oficial. Use ao preparar uma nova versão do APK, ao testar uma mudança do app no emulador, ou ao depurar um problema do app via logcat.
 ---
 
-# Build e release do app Android (Capacitor)
+# Build e release do app Android nativo
 
-`apps/cqntrack_mobile` empacota `apps/cqntrack_fe` via Capacitor — **é um WebView, não código nativo
-próprio** (o único Java no projeto é o `MainActivity.java` padrão do Capacitor, sem lógica
-customizada). Isso é o estado atual; se você está lendo isso já durante a migração para um app
-Kotlin nativo, esta skill descreve o app Capacitor **antigo** — útil como referência de UX/paridade
-de feature e para comparação lado a lado no emulador, não como base para o app novo. Ver skill
-`mobile-api-contract` para o que o app novo precisa saber sobre o backend.
+`apps/cqntrack_android` é um app **nativo** (Kotlin/Compose/Hilt/Retrofit) — não empacota o
+`cqntrack_fe` (o wrapper Capacitor antigo, `apps/cqntrack_mobile`, foi removido). Ele consome a
+mesma API REST do backend e faz login no **cqn-login** (`ApiConfig.AUTH_BASE_URL`,
+`https://login.cqn.xyz.br`), com token Bearer.
 
-## 1. Rebuild do bundle web + sync
+## 1. Versão
 
-```bash
-cd "g:/projetos/cqntrack"
-pnpm --filter @cqntrack/frontend run build:mobile   # gera apps/cqntrack_fe/dist-mobile
-cd apps/cqntrack_mobile && npx cap sync android      # copia dist-mobile pro projeto Android
+`versionCode` (inteiro, sempre +1) e `versionName` (semver) ficam em
+`apps/cqntrack_android/app/build.gradle.kts`. A tag do git é `v<versionName>`.
+
+- Correção: `1.6.0 → 1.6.1`. Funcionalidade nova: `1.6.1 → 1.7.0`.
+- Commite e envie a mudança de versão **junto** com as mudanças do app antes do release
+  (`release-android.ps1` recusa rodar com coisa não commitada ou não enviada).
+
+## 2. JDK
+
+Use, na ordem de preferência já validada nesta máquina (o script já faz isso sozinho):
+
+```powershell
+$env:JAVA_HOME = "$env:USERPROFILE\.jdks\corretto-21.0.6"
+# ou: C:\Program Files\Android\Android Studio\jbr
 ```
 
-Depois de qualquer mudança no frontend web, confira se ela se aplica ao mobile antes de considerar
-a tarefa concluída (regra do CLAUDE.md) — exceção deliberada: telas de importação de dado de rede
-social (Filmow/tvtime/Cinopsys) ficam de fora do build mobile de propósito
-(`import.meta.env.VITE_TARGET !== "mobile"`, ver `Account.tsx`).
+Se o build falhar por certificado SSL ausente no keystore do JDK, já foi resolvido antes copiando
+`cacerts`/`tzdb.dat` do JDK Eclipse Adoptium para o Corretto — cheque primeiro se o Corretto acima
+já funciona direto antes de repetir esse debug.
 
-## 2. JDK correto
+## 3. Testes e build
 
-O projeto já teve problemas de JDK incompatível/certificado ausente. Use um destes, na ordem de
-preferência já validada nesta máquina:
-
-```bash
-JAVA_HOME="/c/Users/lucas/.jdks/corretto-21.0.6"
-# ou: JAVA_HOME="/c/Program Files/Android/Android Studio/jbr"
+```powershell
+cd apps\cqntrack_android
+.\gradlew.bat testDebugUnitTest            # testes unitários (JUnit 5) de todos os módulos
+.\gradlew.bat assembleDebug                 # APK de debug
+.\gradlew.bat assembleRelease               # APK assinado (precisa de app\keystore.properties)
 ```
 
-Se `assembleDebug`/`assembleRelease` falhar por certificado SSL ausente no keystore do JDK, foi
-resolvido antes copiando `cacerts`/`tzdb.dat` do JDK Eclipse Adoptium para o Corretto — não repita
-esse debug do zero, cheque primeiro se `JAVA_HOME=".../corretto-21.0.6"` já funciona direto.
-
-## 3. Build
-
-```bash
-cd apps/cqntrack_mobile/android
-JAVA_HOME="/c/Users/lucas/.jdks/corretto-21.0.6" ./gradlew assembleDebug --no-daemon
-# release (assinado, minificado — precisa de app/keystore.properties, gitignored, não existe
-# recém-clonado; sem ele o assembleRelease roda mas gera um APK não assinado):
-JAVA_HOME="/c/Users/lucas/.jdks/corretto-21.0.6" ./gradlew assembleRelease --no-daemon
-```
-
-APK sai em `android/app/build/outputs/apk/debug/` ou `.../release/`.
+`app\keystore.properties` e `app\cqntrack-release.keystore` ficam **só nesta máquina** (estão no
+`.gitignore`). Sem eles o `assembleRelease` gera um APK sem assinatura, que não instala por cima da
+versão atual. APK em `app\build\outputs\apk\release\app-release.apk`.
 
 ## 4. Testar no emulador
 
@@ -57,41 +51,46 @@ APK sai em `android/app/build/outputs/apk/debug/` ou `.../release/`.
 SDK="/c/Users/lucas/AppData/Local/Android/Sdk"
 "$SDK/emulator/emulator.exe" -list-avds
 nohup "$SDK/emulator/emulator.exe" -avd Galaxy_S24 -no-snapshot-load &
-"$SDK/platform-tools/adb.exe" devices   # espera aparecer "device" (não "offline")
-
-"$SDK/platform-tools/adb.exe" install -r android/app/build/outputs/apk/debug/app-debug.apk
-# ou, pra testar upgrade: uninstall antes se mudou o keystore de assinatura
-"$SDK/platform-tools/adb.exe" uninstall xyz.cqn.cqntrack
+"$SDK/platform-tools/adb.exe" devices        # espera aparecer "device" (não "offline")
+"$SDK/platform-tools/adb.exe" install -r apps/cqntrack_android/app/build/outputs/apk/debug/app-debug.apk
 ```
 
-Screenshot do emulador (nomeie o arquivo remoto por passo do teste, para não sobrescrever):
+Screenshot (Git Bash precisa de `MSYS_NO_PATHCONV=1`, senão `/sdcard/...` vira path Windows):
 
 ```bash
 MSYS_NO_PATHCONV=1 "$SDK/platform-tools/adb.exe" shell screencap -p /sdcard/screen.png
 MSYS_NO_PATHCONV=1 "$SDK/platform-tools/adb.exe" pull /sdcard/screen.png <scratchpad>/screen.png
 ```
 
-`MSYS_NO_PATHCONV=1` é necessário no Git Bash — sem isso, o path `/sdcard/...` é reescrito para um
-path Windows antes de chegar no `adb`. Logs: `adb.exe logcat` (filtre por `Capacitor` ou pelo nome
-do pacote `xyz.cqn.cqntrack` para reduzir ruído).
+Logs: `adb.exe logcat --pid=$(adb.exe shell pidof xyz.cqn.cqntrack)`.
 
 ## 5. Publicar (GitHub Releases)
 
-O link de download no site (`AuthLayout`/`Account.tsx`, "Baixar APK") é fixo:
-`github.com/lucasclf/cqntrack/releases/latest/download/cqntrack.apk` — **o asset publicado precisa
-se chamar exatamente `cqntrack.apk`**, senão o link do site quebra silenciosamente até a próxima
-edição do release.
-
-```bash
-gh release create v0.X.X apps/cqntrack_mobile/android/app/build/outputs/apk/release/app-release.apk#cqntrack.apk \
-  --title "v0.X.X" --notes "..."
+```powershell
+# compila, testa, cria a tag e publica como PRÉ-RELEASE (para testar no celular)
+powershell -ExecutionPolicy Bypass -File scripts\release-android.ps1 -Version 1.6.1
+# depois de testar: vira a versão oficial
+powershell -ExecutionPolicy Bypass -File scripts\release-android.ps1 -Version 1.6.1 -Promote
 ```
 
-**Isto é publicação pública, tratar como deploy** — não faça sem confirmação explícita do usuário,
-mesmo que o build/teste local acima já esteja aprovado.
+Por que pré-release primeiro: o aviso de atualização do app (`UpdateApi` →
+`GET repos/lucasclf/cqntrack/releases/latest`) e o botão "Baixar APK" do site
+(`releases/latest/download/cqntrack.apk`) **ignoram pré-releases**. Ninguém recebe a versão antes do
+teste; o link direto `releases/download/v<versão>/cqntrack.apk` funciona para você.
 
-## Versão
+O asset precisa se chamar exatamente **`cqntrack.apk`** (o script cuida disso) — senão o link do
+site quebra silenciosamente.
 
-`apps/cqntrack_mobile/package.json` não tem campo de versão visível ao usuário — a versão exibida
-vem do `versionName`/`versionCode` em `android/app/build.gradle`. Sincronize com a tag do release
-git (`git tag vX.X.X`) ao publicar.
+**Publicar é público, trate como deploy:** não rode sem confirmação explícita do usuário.
+
+## Armadilhas já encontradas
+
+- **Json não envia valores padrão** (`NetworkModule.provideJson()` não liga `encodeDefaults`). Um
+  campo de request com valor padrão (`val x: Boolean = true`) **não vai no body** — o servidor usa o
+  padrão dele. Campos que o servidor precisa receber não podem ter default; ver
+  `AuthModelsSerializationTest` (foi o que fez a troca de senha não derrubar as outras sessões até a
+  v1.6.0).
+- **Comentário de bloco aninhado no Kotlin**: `/*` dentro de um KDoc `/** ... */` (ex.: escrever
+  `/api/auth/*` num comentário) abre outro comentário e quebra a compilação com "Unclosed comment".
+- **Hosts**: API do app em `ApiConfig.BASE_URL` (`api.track.cqn.xyz.br`), login em
+  `ApiConfig.AUTH_BASE_URL` (`login.cqn.xyz.br`). O tracker não tem mais `/api/auth/*`.

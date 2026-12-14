@@ -26,14 +26,19 @@ data class SignUpRequest(
 
 /**
  * Espelha o body de POST /api/auth/change-password (better-auth). `revokeOtherSessions`
- * sempre `true` (mesmo comportamento do web, ver Account.tsx) — o servidor então rotaciona
- * o token da sessão atual também, devolvido de novo no header `set-auth-token`.
+ * sempre `true` (mesmo comportamento do web, ver Account.tsx): derruba as outras sessões, e o
+ * servidor rotaciona o token da sessão atual, devolvido de novo no header `set-auth-token`.
+ *
+ * Sem valor padrão de propósito: o Json do app não serializa valores padrão
+ * (encodeDefaults = false). Com `= true` aqui, o campo simplesmente não era enviado e o
+ * servidor usava o padrão dele (false) — a troca de senha não derrubava as outras sessões.
+ * Coberto por AuthModelsSerializationTest.
  */
 @Serializable
 data class ChangePasswordRequestDto(
     val newPassword: String,
     val currentPassword: String,
-    val revokeOtherSessions: Boolean = true,
+    val revokeOtherSessions: Boolean,
 )
 
 /**

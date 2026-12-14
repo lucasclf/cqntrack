@@ -20,7 +20,7 @@
     "hono": "4.13.0"
   },
   "devDependencies": {
-    "@cloudflare/vitest-pool-workers": "0.20.3",
+    "@cloudflare/vitest-plugin": "1.11.3",
     "@types/better-sqlite3": "9.6.0",
     "better-sqlite3": "12.11.1",
     "drizzle-kit": "0.31.10",

@@ -1,12 +1,12 @@
 ---
 name: android-kotlin-dev
-description: Builda, testa e roda no emulador o app Android nativo em Kotlin/Compose do cqntrack — apps/cqntrack_android (NÃO o wrapper Capacitor antigo, ver skill android-release para esse). Use ao continuar o desenvolvimento do app nativo, adicionar uma nova seção de mídia nele, ou depurar um problema de build/runtime específico dessa stack (Gradle multi-módulo, Hilt, Compose, Retrofit).
+description: Builda, testa e roda no emulador o app Android nativo em Kotlin/Compose do cqntrack — apps/cqntrack_android (o wrapper Capacitor antigo foi removido; para gerar/publicar o APK, ver skill android-release). Use ao continuar o desenvolvimento do app nativo, adicionar uma nova seção de mídia nele, ou depurar um problema de build/runtime específico dessa stack (Gradle multi-módulo, Hilt, Compose, Retrofit).
 ---
 
 # Dev do app Android nativo (Kotlin/Compose) — apps/cqntrack_android
 
 Projeto novo, começado em 2026-08-21, **separado** de `apps/cqntrack_mobile` (o wrapper Capacitor
-antigo — ver skill `android-release` para esse). Gradle multi-módulo: `:app`, `:core:network`,
+antigo, já removido; build e release do APK: skill `android-release`). Gradle multi-módulo: `:app`, `:core:network`,
 `:core:auth`, `:core:designsystem`. Consome a mesma API REST do backend (`apps/cqntrack_be`) via
 Retrofit — nenhuma mudança de backend foi necessária, o plugin `bearer()` do better-auth
 (`apps/cqntrack_be/src/auth/auth.ts`) já existia para o Capacitor e serve o cliente nativo do mesmo

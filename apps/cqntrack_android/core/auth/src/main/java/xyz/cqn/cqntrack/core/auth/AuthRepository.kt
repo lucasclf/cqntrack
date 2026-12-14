@@ -76,7 +76,9 @@ class AuthRepository @Inject constructor(
      */
     suspend fun changePassword(currentPassword: String, newPassword: String): AuthResult {
         val response = runCatching {
-            authApi.changePassword(ChangePasswordRequestDto(newPassword, currentPassword))
+            authApi.changePassword(
+                ChangePasswordRequestDto(newPassword, currentPassword, revokeOtherSessions = true),
+            )
         }.getOrElse { return AuthResult.Error("Falha de conexão. Tente novamente.") }
         if (!response.isSuccessful) {
             return AuthResult.Error(errorMessageFor(response.code()))
