@@ -13,6 +13,17 @@ const API_BASE_URL_BY_MODE: Record<string, string> = {
   mobile: "https://api.track.cqn.xyz.br",
 };
 
+// Login central (cqn-login, ver cqn-login/docs/ARQUITETURA.md): cadastro,
+// login, senha e sessão são de login.cqn.xyz.br, não mais do backend do
+// tracker. O cookie de sessão é de Domain=.cqn.xyz.br, então vale aqui também.
+// No dev (modo sem entrada aqui) fica vazio: o authClient cai no mesmo
+// API_BASE_URL/proxy de /api, e o backend local repassa /api/auth/* pro
+// cqn-login local por service binding (rodar `pnpm dev` no cqn-login também).
+const AUTH_BASE_URL_BY_MODE: Record<string, string> = {
+  production: "https://login.cqn.xyz.br",
+  mobile: "https://login.cqn.xyz.br",
+};
+
 // Só o modo mobile precisa disso: dentro do WebView do Capacitor,
 // window.location.origin é "https://localhost" (ver vite.config.ts do FE
 // mobile), que não significa nada fora do app — um link de e-mail de
@@ -56,6 +67,7 @@ export default defineConfig(({ mode }) => ({
   },
   define: {
     "import.meta.env.VITE_API_BASE_URL": JSON.stringify(API_BASE_URL_BY_MODE[mode] ?? ""),
+    "import.meta.env.VITE_AUTH_BASE_URL": JSON.stringify(AUTH_BASE_URL_BY_MODE[mode] ?? ""),
     "import.meta.env.VITE_WEB_ORIGIN": JSON.stringify(WEB_ORIGIN_BY_MODE[mode] ?? ""),
     // Lido em Account.tsx pra não empacotar a seção de importar CSV no
     // build do app Android — ver plano/CLAUDE.md sobre por que essa seção

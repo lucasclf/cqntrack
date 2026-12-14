@@ -42,7 +42,13 @@ cqntrack/
 
 ## Autenticação
 
-- better-auth cuida de sessão/login
+- **Login, cadastro, senha, confirmação de e-mail e sessão são do [cqn-login](../cqn-login)** (login central de `*.cqn.xyz.br`, em `G:\projetos\cqn-login`). O tracker **não guarda senha nem sessão**.
+- O backend valida cada request com `requireSession` (`src/auth/require-session.ts`), que pergunta ao cqn-login por **Service Binding** (`CQN_LOGIN`, RPC `AuthService.getSession`) — cookie do navegador ou Bearer do Android. Contrato e tipos em `@cqn/auth-sdk` (dependência `link:` para `../cqn-login/packages/auth-sdk`).
+- A tabela `user` local é um **espelho** do cqn-login (mesmos ids; alvo das FKs de domínio e fonte do perfil público), atualizado por `src/auth/user-mirror.ts` — **só escreve quando algo mudou** (cota de escrita do D1 no plano Free). Nunca escrever nome/username/avatar direto nessa tabela: a fonte é o login.
+- O FE web mantém as próprias telas de login/cadastro/senha, mas o `authClient` fala com `https://login.cqn.xyz.br` (cookie em `Domain=.cqn.xyz.br`). O Android chama o login direto (`ApiConfig.AUTH_BASE_URL`).
+- Testes: `test/fake-cqn-login.js` faz o papel do login (Worker auxiliar no vitest); `createAuthenticatedUser` não chama mais rota de cadastro. O fluxo de auth em si é testado no repositório cqn-login.
+- Dev local: rodar `pnpm dev` também no cqn-login — o `wrangler dev` do tracker conecta os service bindings nele automaticamente.
+- **Transição (remover na Fase 3 do `cqn-login/docs/MIGRACAO.md`):** `/api/auth/*` neste backend só repassa para o cqn-login (binding `CQN_LOGIN_HTTP`), para o app Android antigo e links de e-mail antigos. `src/auth/auth.ts`, `rate-limit.ts`, `integrations/resend/` e as tabelas `session`/`account`/`verification` ficaram sem uso e saem na Fase 3.
 - Rotas que alteram dado do usuário (marcar item como consumido, criar/editar lista, favoritar, etc.) exigem sessão válida
 - **Exceção deliberada:** o perfil público (`/@:username` e as rotas `/api/users/:username/*`) expõe marcações, favoritos, listas, review e nota pessoal **sem exigir sessão** — é a proposta do perfil público (no espírito de Letterboxd/Trakt: qualquer um pode ver o que o dono do perfil consumiu, avaliou e escreveu). Não é uma lacuna a corrigir; é o comportamento esperado dessas rotas especificamente.
 

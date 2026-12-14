@@ -6,6 +6,7 @@ import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 import retrofit2.Retrofit
+import xyz.cqn.cqntrack.core.network.ApiConfig
 import xyz.cqn.cqntrack.core.network.TokenProvider
 import javax.inject.Singleton
 
@@ -24,7 +25,16 @@ abstract class AuthBindsModule {
 @Module
 @InstallIn(SingletonComponent::class)
 object AuthProvidesModule {
+    /**
+     * Mesmo Retrofit/OkHttp do resto do app (mesmo AuthInterceptor com o
+     * Bearer, mesmo Json), só trocando o host para o login central: as rotas
+     * de autenticação agora são do cqn-login, não do backend do tracker.
+     */
     @Provides
     @Singleton
-    fun provideAuthApi(retrofit: Retrofit): AuthApi = retrofit.create(AuthApi::class.java)
+    fun provideAuthApi(retrofit: Retrofit): AuthApi =
+        retrofit.newBuilder()
+            .baseUrl(ApiConfig.AUTH_BASE_URL)
+            .build()
+            .create(AuthApi::class.java)
 }

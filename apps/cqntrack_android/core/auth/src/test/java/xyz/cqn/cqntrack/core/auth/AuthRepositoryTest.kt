@@ -16,7 +16,7 @@ import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import retrofit2.Response
 
-private const val FAKE_URL = "https://api.track.cqn.xyz.br/api/auth/sign-in/email"
+private const val FAKE_URL = "https://login.cqn.xyz.br/api/auth/sign-in/email"
 
 private fun rawResponse(code: Int, headers: Map<String, String> = emptyMap()): OkHttpResponse {
     val builder = OkHttpResponse.Builder()

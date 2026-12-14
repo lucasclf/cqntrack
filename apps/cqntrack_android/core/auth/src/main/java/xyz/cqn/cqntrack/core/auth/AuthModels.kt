@@ -16,6 +16,12 @@ data class SignUpRequest(
     val username: String,
     val email: String,
     val password: String,
+    /**
+     * Destino do link de confirmação de e-mail. Sem valor padrão de propósito:
+     * o Json do app não serializa valores padrão (encodeDefaults = false), e
+     * um default aqui seria descartado em silêncio.
+     */
+    val callbackURL: String,
 )
 
 /**

@@ -162,23 +162,11 @@ describe("CORS (/api/*)", () => {
 });
 
 describe("Autenticação via Bearer token (app mobile)", () => {
-  it("login devolve o token no header set-auth-token, e ele autentica rotas protegidas", async () => {
-    const { email } = await createAuthenticatedUser(app, env);
-
-    const signInRes = await app.request(
-      "/api/auth/sign-in/email",
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/json", Origin: env.MOBILE_APP_ORIGIN },
-        body: JSON.stringify({ email, password: "senha12345" }),
-      },
-      env,
-    );
-    const token = signInRes.headers.get("set-auth-token");
-    expect(token).toBeTruthy();
+  it("o token do login (Authorization: Bearer) autentica rotas protegidas", async () => {
+    const { email, token } = await createAuthenticatedUser(app, env);
 
     // Sem cookie nenhum — só o header Authorization, do jeito que o app
-    // mobile chama (ver auth-client.mobile.ts no FE).
+    // Android chama. A validação é do cqn-login (ver require-session.ts).
     const meRes = await app.request(
       "/api/me",
       { headers: { Authorization: `Bearer ${token}` } },

@@ -2,8 +2,6 @@ import { AuthUserSchema, HealthResponseSchema, UploadAvatarResponseSchema } from
 import { Hono } from "hono";
 import { cors } from "hono/cors";
 import { activityRouter } from "./activity/activity.routes";
-import { createAuth } from "./auth/auth";
-import { authRateLimit } from "./auth/rate-limit";
 import { requireSession } from "./auth/require-session";
 import { booksRouter } from "./books/books.routes";
 import { bookListsRouter } from "./books/lists.routes";
@@ -43,16 +41,17 @@ app.use(
   }),
 );
 
-// Rate limit extra (ver rate-limit.ts) só em sign-in — é o endpoint que
-// importa contra força bruta (adivinhar senha de conta existente); sign-up
-// é criação de conta nova, ameaça diferente (fora de escopo aqui) e é
-// chamado o tempo todo pelos testes via createAuthenticatedUser, então
-// rate-limitar ele também quebraria a suíte inteira sob o mesmo IP
-// sintético. Registrado antes do catch-all abaixo; o Hono encadeia os dois
-// porque as rotas casam com o mesmo request (mesmo padrão do cors() em
-// "/api/*" + rotas específicas).
-app.post("/api/auth/sign-in/email", authRateLimit);
-app.on(["POST", "GET"], "/api/auth/*", (c) => createAuth(c.env).handler(c.req.raw));
+// Login, cadastro, senha e sessão agora são do cqn-login (login central de
+// *.cqn.xyz.br — ver cqn-login/docs/ARQUITETURA.md); o rate limit de login
+// também mora lá. Este repasse é só de TRANSIÇÃO: mantém funcionando o app
+// Android ainda não atualizado (que chama api.track/api/auth/*) e os links de
+// e-mail enviados antes da migração. Vai por Service Binding — sem request
+// extra na cota do Free. Remover na Fase 3 do cqn-login/docs/MIGRACAO.md.
+app.on(["POST", "GET"], "/api/auth/*", async (c) => {
+  const res = await c.env.CQN_LOGIN_HTTP.fetch(c.req.raw);
+  // Cópia com headers mutáveis, pro cors() acima conseguir ajustá-los.
+  return new Response(res.body, res);
+});
 
 app.get("/api/health", (c) => {
   const body = HealthResponseSchema.parse({ status: "ok" });

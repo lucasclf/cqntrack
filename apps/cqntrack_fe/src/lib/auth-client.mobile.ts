@@ -2,7 +2,9 @@ import { createAuthClient } from "better-auth/react";
 import { usernameClient } from "better-auth/client/plugins";
 import { clearAuthToken, getAuthToken, setAuthToken } from "./mobile-token-storage";
 
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ?? "";
+// Login central (cqn-login): login.cqn.xyz.br em produção. No dev, vazio →
+// mesmo endereço da API (proxy), que repassa /api/auth/* pro cqn-login.
+const AUTH_BASE_URL = import.meta.env.VITE_AUTH_BASE_URL || import.meta.env.VITE_API_BASE_URL || "";
 
 // Variante mobile de auth-client.ts (trocada via alias do Vite, ver
 // vite.config.ts) — usa Bearer token em vez de cookie de sessão. O WebView
@@ -19,7 +21,7 @@ const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ?? "";
 // sign-out — o servidor não reemite `set-auth-token` nesse caso (cookie
 // sai com max-age 0, ver plugin bearer), então precisa ser feito aqui.
 export const authClient = createAuthClient({
-  baseURL: API_BASE_URL,
+  baseURL: AUTH_BASE_URL,
   plugins: [usernameClient()],
   fetchOptions: {
     auth: {

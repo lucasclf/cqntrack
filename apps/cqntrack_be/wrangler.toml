@@ -9,6 +9,20 @@ database_name = "cqntrack-db"
 database_id = "b73c1d13-fd3d-4ad4-898e-c02ae5d5aca0"
 migrations_dir = "drizzle"
 
+# Login central (cqn-login). Service Binding = chamada interna entre Workers
+# da mesma conta: não conta como request extra no plano Free e não passa pela
+# internet. Ver src/auth/require-session.ts e cqn-login/docs/ARQUITETURA.md.
+[[services]]
+binding = "CQN_LOGIN"
+service = "cqn-login"
+entrypoint = "AuthService"
+
+# Lado HTTP do mesmo Worker — só para o repasse de transição de /api/auth/*
+# (ver app.ts). Remover junto com o repasse, na Fase 3 da migração.
+[[services]]
+binding = "CQN_LOGIN_HTTP"
+service = "cqn-login"
+
 [vars]
 BETTER_AUTH_URL = "https://api.track.cqn.xyz.br"
 FRONTEND_ORIGIN = "https://tracker.cqn.xyz.br"

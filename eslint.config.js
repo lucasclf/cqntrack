@@ -41,7 +41,9 @@ export default tseslint.config(
     },
   },
   {
-    files: ["**/*.config.{js,ts}", "eslint.config.js"],
+    // Scripts que rodam no Node: configs e os scripts das skills do Claude
+    // (ex.: .claude/skills/browser-smoke-test/template.mjs).
+    files: ["**/*.config.{js,ts}", "eslint.config.js", ".claude/**/*.{js,mjs}"],
     languageOptions: {
       globals: globals.node,
     },

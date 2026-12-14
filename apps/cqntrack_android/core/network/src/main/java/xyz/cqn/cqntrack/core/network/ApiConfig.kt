@@ -8,4 +8,17 @@ package xyz.cqn.cqntrack.core.network
  */
 object ApiConfig {
     const val BASE_URL = "https://api.track.cqn.xyz.br"
+
+    /**
+     * Login central (cqn-login): cadastro, login, senha e sessão saíram do
+     * backend do tracker e moram aqui. O token Bearer emitido por ele é aceito
+     * pelo BASE_URL acima (o backend valida a sessão perguntando ao login).
+     */
+    const val AUTH_BASE_URL = "https://login.cqn.xyz.br"
+
+    /**
+     * Para onde o link de confirmação de e-mail leva depois do clique (abre no
+     * navegador do celular, não no app). Mesmo destino do cadastro pelo site.
+     */
+    const val SIGNUP_CALLBACK_URL = "https://tracker.cqn.xyz.br/login?verified=1"
 }

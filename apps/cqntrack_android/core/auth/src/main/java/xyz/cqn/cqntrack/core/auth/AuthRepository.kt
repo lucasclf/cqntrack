@@ -3,6 +3,7 @@ package xyz.cqn.cqntrack.core.auth
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
+import xyz.cqn.cqntrack.core.network.ApiConfig
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -27,7 +28,7 @@ class AuthRepository @Inject constructor(
     }
 
     suspend fun signUp(name: String, username: String, email: String, password: String): AuthResult {
-        val response = runCatching { authApi.signUp(SignUpRequest(name, username, email, password)) }
+        val response = runCatching { authApi.signUp(SignUpRequest(name, username, email, password, ApiConfig.SIGNUP_CALLBACK_URL)) }
             .getOrElse { return AuthResult.Error("Falha de conexão. Tente novamente.") }
         // Cadastro não cria sessão de cara — requireEmailVerification está
         // ligado no backend (ver auth.ts), então não há `set-auth-token`

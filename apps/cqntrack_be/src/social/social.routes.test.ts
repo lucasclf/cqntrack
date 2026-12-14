@@ -1,7 +1,6 @@
 import { env } from "cloudflare:workers";
-import { eq } from "drizzle-orm";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { createAuthenticatedUser } from "../../test/auth-helpers";
+import { buildTestUser, createAuthenticatedUser, fakeSessionFor } from "../../test/auth-helpers";
 import { app } from "../app";
 import { createDb } from "../db/client";
 import { igdbToken, user } from "../db/schema";
@@ -10,40 +9,20 @@ import { resetIgdbTokenMemoryCache } from "../integrations/igdb/token";
 
 // Mesmo mecanismo de createAuthenticatedUser (test/auth-helpers.ts), só que
 // com username controlado — necessário pros testes de busca por substring,
-// onde o sufixo aleatório do helper genérico não dá pra prever.
+// onde o sufixo aleatório do helper genérico não dá pra prever. Como no
+// cadastro real (plugin username do better-auth, agora no cqn-login), o
+// username é guardado em minúsculas e o displayUsername como foi digitado.
 async function signUpUserWithUsername(username: string): Promise<{ cookie: string }> {
-  const email = `teste-${crypto.randomUUID()}@cqntrack.dev`;
-  const password = "senha12345";
-
-  vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(null, { status: 200 })));
-  await app.request(
-    "/api/auth/sign-up/email",
-    {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ name: "Teste", username, email, password }),
-    },
-    env,
-  );
-  vi.unstubAllGlobals();
-
-  await createDb(env).update(user).set({ emailVerified: true }).where(eq(user.email, email));
-
-  const signInRes = await app.request(
-    "/api/auth/sign-in/email",
-    {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email, password }),
-    },
-    env,
-  );
-  const setCookie = signInRes.headers.get("set-cookie");
-  const [cookie] = setCookie?.split(";") ?? [];
-  if (!cookie) {
-    throw new Error("Falha ao criar usuário de teste: resposta não trouxe Set-Cookie");
-  }
-  return { cookie };
+  const testUser = buildTestUser({ username: username.toLowerCase(), displayUsername: username });
+  await createDb(env).insert(user).values({
+    id: testUser.id,
+    name: testUser.name,
+    email: testUser.email,
+    emailVerified: true,
+    username: testUser.username,
+    displayUsername: testUser.displayUsername,
+  });
+  return { cookie: fakeSessionFor(testUser).cookie };
 }
 
 function jsonResponse(body: unknown, status = 200): Response {

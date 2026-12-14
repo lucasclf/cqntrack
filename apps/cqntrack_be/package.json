@@ -15,6 +15,7 @@
     "db:migrate:remote": "wrangler d1 migrations apply cqntrack-db --remote"
   },
   "dependencies": {
+    "@cqn/auth-sdk": "link:../../../cqn-login/packages/auth-sdk",
     "@cqntrack/shared": "workspace:*",
     "better-auth": "1.6.26",
     "drizzle-orm": "0.45.2",
